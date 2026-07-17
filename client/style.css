@@ -1,0 +1,82 @@
+* {
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #222;
+}
+
+header {
+  margin-bottom: 24px;
+}
+
+section {
+  margin-bottom: 32px;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+input, textarea, button {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px;
+  font-size: 14px;
+}
+
+button {
+  cursor: pointer;
+  background: #222;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+}
+
+.muted {
+  color: #888;
+  font-size: 13px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.file-hash {
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.file-row button {
+  width: auto;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+#ledger-list li {
+  font-family: monospace;
+  font-size: 12px;
+}

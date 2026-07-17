@@ -1,0 +1,35 @@
+# Environment / secrets
+.env
+.env.local
+*.mnemonic
+*.key
+
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Uploaded / synced files (user data, not source)
+uploads/*
+workspace/*
+!uploads/.gitkeep
+!workspace/.gitkeep
+
+# Local event ledger (runtime-generated, not source)
+database/event-ledger.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Build output
+dist/
+build/

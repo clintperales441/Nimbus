@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>BlockchainDrive</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>BlockchainDrive</h1>
+    <p>Local workspace, synced and verified on-chain.</p>
+  </header>
+
+  <main>
+    <section id="upload-section">
+      <h2>Add a file</h2>
+      <input type="text" id="filename" placeholder="filename.txt" />
+      <textarea id="content" placeholder="File content"></textarea>
+      <button id="upload-btn">Upload to workspace</button>
+    </section>
+
+    <section id="files-section">
+      <h2>Workspace files</h2>
+      <ul id="file-list"></ul>
+    </section>
+
+    <section id="ledger-section">
+      <h2>Event ledger</h2>
+      <p class="muted">Local pending queue — will sync to the blockchain once chain integration is wired up.</p>
+      <ul id="ledger-list"></ul>
+    </section>
+
+    <section id="history-section">
+      <h2>Blockchain history</h2>
+      <p class="muted">Not available yet — pending chain integration.</p>
+      <ul id="history-list"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
