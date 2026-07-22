@@ -6,37 +6,124 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <h1>BlockchainDrive</h1>
-    <p>Local workspace, synced and verified on-chain.</p>
-  </header>
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Local files. On-chain proof.</p>
+        <h1>BlockchainDrive turns a workspace into a verifiable landing zone.</h1>
+        <p class="lead">
+          Keep files local, track every change in a lightweight ledger, and anchor confirmed events on Cardano when you need proof.
+        </p>
 
-  <main>
-    <section id="upload-section">
-      <h2>Add a file</h2>
-      <input type="text" id="filename" placeholder="filename.txt" />
-      <textarea id="content" placeholder="File content"></textarea>
-      <button id="upload-btn">Upload to workspace</button>
+        <div class="hero-actions">
+          <label class="file-picker" for="file-input">
+            <span>Choose a file</span>
+            <input type="file" id="file-input" />
+          </label>
+          <button id="upload-btn" class="primary">Upload to workspace</button>
+          <button id="sync-btn" class="secondary">Sync to blockchain</button>
+        </div>
+
+        <div class="hero-metrics">
+          <article>
+            <strong>Private</strong>
+            <span>Files stay in your local workspace first.</span>
+          </article>
+          <article>
+            <strong>Auditable</strong>
+            <span>Every event is tracked before it is finalized.</span>
+          </article>
+          <article>
+            <strong>Verifiable</strong>
+            <span>Confirmed activity can be read back from the chain.</span>
+          </article>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <div class="panel-card accent">
+          <span class="panel-label">Wallet</span>
+          <p id="wallet-balance" class="panel-value">Wallet balance unavailable</p>
+          <span class="panel-note">Connects to the server wallet for sync and balance checks.</span>
+        </div>
+
+        <div class="panel-card">
+          <span class="panel-label">Flow</span>
+          <ol class="flow-list">
+            <li>Drop or pick a file</li>
+            <li>Review the local ledger</li>
+            <li>Sync confirmed events on-chain</li>
+          </ol>
+        </div>
+      </aside>
     </section>
 
-    <section id="files-section">
-      <h2>Workspace files</h2>
-      <ul id="file-list"></ul>
+    <section class="feature-grid">
+      <article class="feature-card">
+        <p class="feature-kicker">Workspace</p>
+        <h2>Files live locally first.</h2>
+        <p>Use the workspace as the source of truth, with uploads and deletions reflected in the UI immediately.</p>
+      </article>
+
+      <article class="feature-card">
+        <p class="feature-kicker">Ledger</p>
+        <h2>Every event gets a trace.</h2>
+        <p>The local queue records file actions before they are submitted for chain verification.</p>
+      </article>
+
+      <article class="feature-card">
+        <p class="feature-kicker">History</p>
+        <h2>Confirmed proofs are easy to inspect.</h2>
+        <p>When transactions land, the history view shows the on-chain evidence tied to each file event.</p>
+      </article>
     </section>
 
-    <section id="ledger-section">
-      <h2>Event ledger</h2>
-      <p class="muted">Local pending queue — will sync to the blockchain once chain integration is wired up.</p>
-      <ul id="ledger-list"></ul>
-    </section>
+    <section class="dashboard-grid">
+      <section id="upload-section" class="surface-card">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Action</p>
+            <h2>Add a file</h2>
+          </div>
+        </div>
+        <p class="muted">Choose a file above, then upload it into the local workspace.</p>
+      </section>
 
-    <section id="history-section">
-      <h2>Blockchain history</h2>
-      <p class="muted">Not available yet — pending chain integration.</p>
-      <ul id="history-list"></ul>
+      <section id="files-section" class="surface-card">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Workspace</p>
+            <h2>Files</h2>
+          </div>
+        </div>
+        <ul id="file-list"></ul>
+      </section>
+
+      <section id="ledger-section" class="surface-card">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Ledger</p>
+            <h2>Event queue</h2>
+          </div>
+        </div>
+        <p class="muted">Local pending queue. Sync to record unsynced events on Cardano preprod.</p>
+        <ul id="ledger-list"></ul>
+      </section>
+
+      <section id="history-section" class="surface-card">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Blockchain</p>
+            <h2>History</h2>
+          </div>
+          <button id="refresh-history-btn" class="ghost">Refresh history</button>
+        </div>
+        <p class="muted">Confirmed file events read back directly from the chain.</p>
+        <ul id="history-list"></ul>
+      </section>
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

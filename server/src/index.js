@@ -1,18 +1,27 @@
 import 'dotenv/config';
 import express from 'express';
-import cors from 'cors';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import workspaceRoutes from './routes/workspace.js';
 import chainRoutes from './routes/chain.js';
 import { startWorkspaceWatcher } from './utils/watcher.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDir = path.resolve(__dirname, '../../client');
 
-app.use(cors());
+app.disable('x-powered-by');
 app.use(express.json());
+app.use(express.static(clientDir));
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'nimbus' });
+});
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(clientDir, 'index.html'));
 });
 
 app.use('/api/workspace', workspaceRoutes);

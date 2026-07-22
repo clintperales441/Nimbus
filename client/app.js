@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:4000/api';
+const API_BASE = '/api';
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : '—';
@@ -16,15 +16,14 @@ async function loadFiles() {
     li.innerHTML = `
       <span class="file-name">${f.filename}</span>
       <span class="file-hash muted">${shortHash(f.hash)}</span>
-      <button data-action="download" data-filename="${f.filename}">View</button>
+      <a href="${API_BASE}/workspace/files/${encodeURIComponent(f.filename)}/download" target="_blank">
+        <button type="button">Download</button>
+      </a>
       <button data-action="delete" data-filename="${f.filename}">Delete</button>
     `;
     list.appendChild(li);
   });
 
-  list.querySelectorAll('[data-action="download"]').forEach((btn) => {
-    btn.addEventListener('click', () => viewFile(btn.dataset.filename));
-  });
   list.querySelectorAll('[data-action="delete"]').forEach((btn) => {
     btn.addEventListener('click', () => deleteFile(btn.dataset.filename));
   });
@@ -44,48 +43,24 @@ async function loadLedger() {
 }
 
 async function uploadFile() {
-  const filename = document.getElementById('filename').value.trim();
-  const content = document.getElementById('content').value;
-  if (!filename) return alert('Filename is required');
+  const input = document.getElementById('file-input');
+  const file = input.files[0];
+  if (!file) return alert('Pick a file first');
+
+  const formData = new FormData();
+  formData.append('file', file);
 
   const res = await fetch(`${API_BASE}/workspace/files`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ filename, content }),
+    body: formData,
   });
 
   if (res.ok) {
-    document.getElementById('filename').value = '';
-    document.getElementById('content').value = '';
+    input.value = '';
     await refreshAll();
   } else {
     const err = await res.json();
     alert(`Upload failed: ${err.error}`);
-  }
-}
-
-async function viewFile(filename) {
-  const res = await fetch(`${API_BASE}/workspace/files/${encodeURIComponent(filename)}`);
-  const data = await res.json();
-  if (!res.ok) return alert(`Could not load file: ${data.error}`);
-
-  const newContent = prompt(`Editing ${filename} (save to modify, cancel to leave unchanged):`, data.content);
-  if (newContent !== null && newContent !== data.content) {
-    await modifyFile(filename, newContent);
-  }
-}
-
-async function modifyFile(filename, content) {
-  const res = await fetch(`${API_BASE}/workspace/files/${encodeURIComponent(filename)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content }),
-  });
-  if (res.ok) {
-    await refreshAll();
-  } else {
-    const err = await res.json();
-    alert(`Modify failed: ${err.error}`);
   }
 }
 
@@ -109,5 +84,68 @@ async function refreshAll() {
   setTimeout(loadLedger, 400);
 }
 
+async function syncToChain() {
+  const btn = document.getElementById('sync-btn');
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+
+  try {
+    const res = await fetch(`${API_BASE}/chain/sync`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Sync failed');
+
+    const failed = data.results.filter((r) => r.status === 'failed');
+    const failureNote = failed.length ? ` ${failed.length} failed - check server logs.` : '';
+    alert(`Synced ${data.synced} event(s).${failureNote}`);
+    await loadLedger();
+  } catch (err) {
+    alert(`Sync failed: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sync to blockchain';
+  }
+}
+
+async function loadBalance() {
+  try {
+    const res = await fetch(`${API_BASE}/chain/balance`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    const ada = data.balance.find((b) => b.unit === 'lovelace');
+    const adaAmount = ada ? (Number(ada.quantity) / 1_000_000).toFixed(2) : '0';
+    document.getElementById('wallet-balance').textContent = `Wallet balance: ${adaAmount} tADA`;
+  } catch (err) {
+    document.getElementById('wallet-balance').textContent = 'Wallet balance unavailable' + (err?.message ? ` (${err.message})` : '');
+  }
+}
+
+async function loadHistory() {
+  const list = document.getElementById('history-list');
+  list.innerHTML = '<li>Loading...</li>';
+  try {
+    const res = await fetch(`${API_BASE}/chain/history`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+
+    list.innerHTML = '';
+    if (!data.history.length) {
+      list.innerHTML = '<li class="muted">No confirmed events yet.</li>';
+      return;
+    }
+    data.history.forEach((h) => {
+      const li = document.createElement('li');
+      const m = h.metadata || {};
+      li.textContent = `[${m.action || '?'}] ${m.filename || '?'} — tx ${h.txHash.slice(0, 12)}... — block ${h.blockHeight}`;
+      list.appendChild(li);
+    });
+  } catch (err) {
+    list.innerHTML = `<li class="muted">Could not load history: ${err.message}</li>`;
+  }
+}
+
 document.getElementById('upload-btn').addEventListener('click', uploadFile);
-refreshAll();
+document.getElementById('sync-btn').addEventListener('click', syncToChain);
+document.getElementById('refresh-history-btn').addEventListener('click', loadHistory);
+
+await refreshAll();
+await loadBalance();
