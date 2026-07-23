@@ -21,7 +21,8 @@
             <input type="file" id="file-input" />
           </label>
           <button id="upload-btn" class="primary">Upload to workspace</button>
-          <button id="sync-btn" class="secondary">Sync to blockchain</button>
+          <button id="wallet-sync-btn" class="primary" disabled>Sign & sync with my wallet</button>
+          <button id="sync-btn" class="secondary">Sync to blockchain (server wallet)</button>
         </div>
 
         <div class="hero-metrics">
@@ -45,6 +46,13 @@
           <span class="panel-label">Wallet</span>
           <p id="wallet-balance" class="panel-value">Wallet balance unavailable</p>
           <span class="panel-note">Connects to the server wallet for sync and balance checks.</span>
+        </div>
+
+        <div class="panel-card">
+          <span class="panel-label">My Wallet</span>
+          <p id="user-wallet-status" class="panel-value">Not connected</p>
+          <button id="connect-wallet-btn" class="secondary">Connect Eternl</button>
+          <span class="panel-note">Sign and submit transactions yourself with your own wallet.</span>
         </div>
 
         <div class="panel-card">

@@ -2,16 +2,22 @@ import { Router } from 'express';
 import { readdir, readFile, stat, unlink, writeFile } from 'fs/promises';
 import path from 'path';
 import { hashFile } from '../utils/hash.js';
-import { getEvents } from '../utils/eventLedger.js';
+import { getEvents, logEvent } from '../utils/eventLedger.js';
+import { WORKSPACE_DIR } from '../utils/paths.js';
+import { markRecentWrite } from '../utils/recentApiWrites.js';
 
 const router = Router();
-const WORKSPACE_DIR = path.resolve('../workspace');
 
-// NOTE: File events (upload/modify/delete) are NOT logged here directly.
-// The chokidar watcher (utils/watcher.js) watches WORKSPACE_DIR and logs
-// every add/change/unlink to the event ledger -- whether the change came
-// from this API or was made directly on disk. This avoids double-logging
-// the same write and matches the "app detects the change" workflow step.
+// File events are logged directly here, with the specific action that
+// occurred (upload/modify/delete) -- not left to the chokidar watcher
+// (utils/watcher.js) to infer. The watcher still catches changes made
+// outside the app (e.g. a file dropped into the workspace folder on
+// disk), but it defers to whatever action the API already logged for
+// writes that came from here, via markRecentWrite. See
+// utils/recentApiWrites.js for why: a plain filesystem 'add' event
+// can't tell an app upload apart from an external file drop, so
+// leaving it entirely to the watcher meant every event -- including
+// uploads made through this API -- was logged as 'detected'.
 
 // List all files currently in the local workspace, with size + hash
 router.get('/files', async (req, res) => {
@@ -51,8 +57,10 @@ router.post('/files', async (req, res) => {
 
   try {
     const filePath = path.join(WORKSPACE_DIR, filename);
+    markRecentWrite(filename);
     await writeFile(filePath, content);
     const hash = await hashFile(filePath);
+    await logEvent({ filename, action: 'upload', hash });
     res.status(201).json({ filename, hash, action: 'upload' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -68,8 +76,10 @@ router.put('/files/:filename', async (req, res) => {
 
   try {
     const filePath = path.join(WORKSPACE_DIR, req.params.filename);
+    markRecentWrite(req.params.filename);
     await writeFile(filePath, content);
     const hash = await hashFile(filePath);
+    await logEvent({ filename: req.params.filename, action: 'modify', hash });
     res.json({ filename: req.params.filename, hash, action: 'modify' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -80,7 +90,9 @@ router.put('/files/:filename', async (req, res) => {
 router.delete('/files/:filename', async (req, res) => {
   try {
     const filePath = path.join(WORKSPACE_DIR, req.params.filename);
+    markRecentWrite(req.params.filename);
     await unlink(filePath);
+    await logEvent({ filename: req.params.filename, action: 'delete', hash: null });
     res.json({ filename: req.params.filename, action: 'delete' });
   } catch (err) {
     res.status(500).json({ error: err.message });

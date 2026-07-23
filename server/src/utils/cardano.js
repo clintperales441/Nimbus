@@ -7,7 +7,7 @@ if (!process.env.BLOCKFROST_PROJECT_ID || !process.env.WALLET_MNEMONIC) {
 
 let provider = null;
 
-function getProvider() {
+export function getProvider() {
   if (!provider) {
     provider = new BlockfrostProvider(process.env.BLOCKFROST_PROJECT_ID);
   }
