@@ -2,135 +2,198 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>BlockchainDrive</title>
+<title>Nimbus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,440;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="option-wheel.css" />
 </head>
 <body>
-  <main class="page-shell">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Local files. On-chain proof.</p>
-        <h1>BlockchainDrive turns a workspace into a verifiable landing zone.</h1>
-        <p class="lead">
-          Keep files local, track every change in a lightweight ledger, and anchor confirmed events on Cardano when you need proof.
-        </p>
+  <div class="app-shell">
+    <!-- Left nav dock: just the OptionWheel picker (Home / Workspace /
+         Blockchain History), hidden off-screen by default and slid
+         into view on hover -- see .nav-dock / .nav-dock:hover in
+         style.css. Wired up in app.js, which keeps the wheel's
+         selection in sync with the URL hash in both directions --
+         clicking/dragging the wheel navigates, and navigating via
+         back/forward or a direct link updates the wheel's position to
+         match. -->
+    <aside class="nav-dock">
+      <div id="nav-wheel" class="nav-wheel-container"></div>
+    </aside>
 
-        <div class="hero-actions">
-          <label class="file-picker" for="file-input">
-            <span>Choose a file</span>
-            <input type="file" id="file-input" />
-          </label>
-          <button id="upload-btn" class="primary">Upload to workspace</button>
-          <button id="wallet-sync-btn" class="primary" disabled>Sign & sync with my wallet</button>
-          <button id="sync-btn" class="secondary">Sync to blockchain (server wallet)</button>
-        </div>
-
-        <div class="hero-metrics">
-          <article>
-            <strong>Private</strong>
-            <span>Files stay in your local workspace first.</span>
-          </article>
-          <article>
-            <strong>Auditable</strong>
-            <span>Every event is tracked before it is finalized.</span>
-          </article>
-          <article>
-            <strong>Verifiable</strong>
-            <span>Confirmed activity can be read back from the chain.</span>
-          </article>
-        </div>
-      </div>
-
-      <aside class="hero-panel">
-        <div class="panel-card accent">
-          <span class="panel-label">Wallet</span>
-          <p id="wallet-balance" class="panel-value">Wallet balance unavailable</p>
-          <span class="panel-note">Connects to the server wallet for sync and balance checks.</span>
-        </div>
-
-        <div class="panel-card">
-          <span class="panel-label">My Wallet</span>
-          <p id="user-wallet-status" class="panel-value">Not connected</p>
+    <div class="app-main">
+      <!-- Wallet connect lives here, not duplicated per page, since
+           it's one piece of state relevant everywhere. -->
+      <header class="topbar">
+        <div class="brand-mark">Nimbus</div>
+        <div class="nav-wallet">
+          <span id="user-wallet-status" class="nav-wallet-status">Not connected</span>
           <button id="connect-wallet-btn" class="secondary">Connect Eternl</button>
-          <span class="panel-note">Sign and submit transactions yourself with your own wallet.</span>
         </div>
+      </header>
 
-        <div class="panel-card">
-          <span class="panel-label">Flow</span>
-          <ol class="flow-list">
-            <li>Drop or pick a file</li>
-            <li>Review the local ledger</li>
-            <li>Sync confirmed events on-chain</li>
-          </ol>
-        </div>
-      </aside>
-    </section>
+      <main class="page-shell">
+        <!-- ============ HOME ============ -->
+        <section id="page-home" class="page">
+          <section class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Local files. On-chain proof.</p>
+              <h1>Your files gather here.<br /><em>Proof settles on Cardano.</em></h1>
+              <p class="lead">
+                Nimbus keeps files close, tracks every change in a lightweight ledger, and lets you anchor confirmed events on Cardano the moment you need proof.
+              </p>
 
-    <section class="feature-grid">
-      <article class="feature-card">
-        <p class="feature-kicker">Workspace</p>
-        <h2>Files live locally first.</h2>
-        <p>Use the workspace as the source of truth, with uploads and deletions reflected in the UI immediately.</p>
-      </article>
+              <ol class="hero-flow">
+                <li><span class="flow-step">Connect</span><span class="flow-detail">link your wallet</span></li>
+                <li><span class="flow-step">Upload</span><span class="flow-detail">signs &amp; syncs automatically</span></li>
+                <li><span class="flow-step">Verify</span><span class="flow-detail">inspect confirmed proof</span></li>
+              </ol>
+            </div>
 
-      <article class="feature-card">
-        <p class="feature-kicker">Ledger</p>
-        <h2>Every event gets a trace.</h2>
-        <p>The local queue records file actions before they are submitted for chain verification.</p>
-      </article>
+            <!-- Signature element: an overlapping cluster of soft, blurred
+                 shapes reading as a cumulonimbus -- the cloud "Nimbus" is
+                 named for -- with a slow ambient drift. This is the one
+                 place the design spends its visual budget; everything
+                 else stays quiet by comparison. -->
+            <div class="hero-cloud" aria-hidden="true">
+              <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="cloudGlow" cx="50%" cy="38%" r="60%">
+                    <stop offset="0%" stop-color="rgba(87,224,201,0.30)" />
+                    <stop offset="100%" stop-color="rgba(87,224,201,0)" />
+                  </radialGradient>
+                </defs>
+                <rect width="420" height="320" fill="url(#cloudGlow)" />
+                <g class="cloud-drift">
+                  <ellipse cx="185" cy="185" rx="115" ry="64" fill="rgba(172,192,228,0.16)" />
+                  <ellipse cx="262" cy="162" rx="88" ry="56" fill="rgba(150,176,218,0.20)" />
+                  <ellipse cx="128" cy="155" rx="72" ry="49" fill="rgba(193,208,238,0.14)" />
+                  <ellipse cx="208" cy="128" rx="62" ry="43" fill="rgba(213,224,248,0.18)" />
+                </g>
+                <g class="cloud-drift cloud-drift--slow">
+                  <line x1="150" y1="248" x2="140" y2="278" stroke="rgba(87,224,201,0.4)" stroke-width="2.5" stroke-linecap="round" />
+                  <line x1="196" y1="252" x2="188" y2="288" stroke="rgba(87,224,201,0.28)" stroke-width="2.5" stroke-linecap="round" />
+                  <line x1="242" y1="246" x2="234" y2="274" stroke="rgba(87,224,201,0.34)" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+              </svg>
+            </div>
+          </section>
 
-      <article class="feature-card">
-        <p class="feature-kicker">History</p>
-        <h2>Confirmed proofs are easy to inspect.</h2>
-        <p>When transactions land, the history view shows the on-chain evidence tied to each file event.</p>
-      </article>
-    </section>
+          <section class="feature-grid">
+            <article class="feature-card">
+              <svg class="feature-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 14V8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6" stroke="url(#iconGrad1)" stroke-width="2" stroke-linecap="round" />
+                <path d="M4 14h6l2 3h8l2-3h6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V14Z" stroke="url(#iconGrad1)" stroke-width="2" stroke-linejoin="round" />
+                <defs><linearGradient id="iconGrad1" x1="4" y1="6" x2="28" y2="26"><stop stop-color="#4fe3c1" /><stop offset="1" stop-color="#1fb38f" /></linearGradient></defs>
+              </svg>
+              <p class="feature-kicker">Workspace</p>
+              <h2>Files live locally first.</h2>
+              <p>Use the workspace as the source of truth, with uploads and deletions reflected in the UI immediately.</p>
+            </article>
 
-    <section class="dashboard-grid">
-      <section id="upload-section" class="surface-card">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">Action</p>
-            <h2>Add a file</h2>
+            <article class="feature-card">
+              <svg class="feature-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 6h16a2 2 0 0 1 2 2v18l-4-3-4 3-4-3-4 3-4-3-4 3V8a2 2 0 0 1 2-2Z" stroke="url(#iconGrad2)" stroke-width="2" stroke-linejoin="round" />
+                <path d="M12 12h8M12 17h8" stroke="url(#iconGrad2)" stroke-width="2" stroke-linecap="round" />
+                <defs><linearGradient id="iconGrad2" x1="4" y1="6" x2="28" y2="26"><stop stop-color="#4fe3c1" /><stop offset="1" stop-color="#1fb38f" /></linearGradient></defs>
+              </svg>
+              <p class="feature-kicker">Ledger</p>
+              <h2>Every event gets a trace.</h2>
+              <p>The local queue records file actions before they are submitted for chain verification.</p>
+            </article>
+
+            <article class="feature-card">
+              <svg class="feature-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="14" r="9" stroke="url(#iconGrad3)" stroke-width="2" />
+                <path d="M10 20 8 28l8-4 8 4-2-8" stroke="url(#iconGrad3)" stroke-width="2" stroke-linejoin="round" />
+                <path d="M12 14l3 3 5-6" stroke="url(#iconGrad3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <defs><linearGradient id="iconGrad3" x1="4" y1="6" x2="28" y2="28"><stop stop-color="#4fe3c1" /><stop offset="1" stop-color="#1fb38f" /></linearGradient></defs>
+              </svg>
+              <p class="feature-kicker">History</p>
+              <h2>Confirmed proofs are easy to inspect.</h2>
+              <p>When transactions land, the history view shows the on-chain evidence tied to each file event.</p>
+            </article>
+          </section>
+        </section>
+
+        <!-- ============ WORKSPACE (Google-Drive-style file view) ============ -->
+        <section id="page-workspace" class="page" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Workspace</p>
+              <h2>Your files</h2>
+            </div>
           </div>
-        </div>
-        <p class="muted">Choose a file above, then upload it into the local workspace.</p>
-      </section>
 
-      <section id="files-section" class="surface-card">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">Workspace</p>
-            <h2>Files</h2>
+          <div class="upload-row">
+            <label class="file-picker" for="file-input">
+              <span>Choose a file</span>
+              <input type="file" id="file-input" />
+            </label>
+            <button id="upload-btn" class="primary">Upload to workspace</button>
+            <button id="new-folder-btn" class="secondary">New folder</button>
           </div>
-        </div>
-        <ul id="file-list"></ul>
-      </section>
+          <p class="muted upload-hint">Connect your wallet (top right) to have uploads sign &amp; sync automatically.</p>
 
-      <section id="ledger-section" class="surface-card">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">Ledger</p>
-            <h2>Event queue</h2>
-          </div>
-        </div>
-        <p class="muted">Local pending queue. Sync to record unsynced events on Cardano preprod.</p>
-        <ul id="ledger-list"></ul>
-      </section>
+          <nav id="breadcrumbs" class="breadcrumbs" aria-label="Folder path"></nav>
 
-      <section id="history-section" class="surface-card">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">Blockchain</p>
-            <h2>History</h2>
+          <ul id="file-list"></ul>
+        </section>
+
+        <!-- ============ BLOCKCHAIN HISTORY + wallet/sync status ============ -->
+        <section id="page-history" class="page" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Blockchain</p>
+              <h2>Wallet &amp; sync status</h2>
+            </div>
           </div>
-          <button id="refresh-history-btn" class="ghost">Refresh history</button>
-        </div>
-        <p class="muted">Confirmed file events read back directly from the chain.</p>
-        <ul id="history-list"></ul>
-      </section>
-    </section>
-  </main>
+
+          <div class="dashboard-grid">
+            <div class="panel-card accent">
+              <span class="panel-label">My Wallet</span>
+              <p id="user-wallet-status-full" class="panel-value">Not connected</p>
+              <span class="panel-note">Connect from the top bar. Uploads in Workspace sign &amp; sync automatically once connected.</span>
+            </div>
+
+            <div class="panel-card">
+              <span class="panel-label">Server Wallet (fallback)</span>
+              <p id="wallet-balance" class="panel-value">Wallet balance unavailable</p>
+              <span class="panel-note">Used only by "Sync to blockchain (server wallet)" below, as a backup signing path.</span>
+            </div>
+          </div>
+
+          <div class="sync-actions">
+            <button id="wallet-sync-btn" class="primary" disabled>Sign &amp; sync with my wallet</button>
+            <button id="sync-btn" class="secondary">Sync to blockchain (server wallet)</button>
+          </div>
+
+          <section id="ledger-section" class="surface-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Pending</p>
+                <h2>Local queue</h2>
+              </div>
+            </div>
+            <ul id="ledger-list"></ul>
+          </section>
+
+          <section id="history-section" class="surface-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Confirmed</p>
+                <h2>On-chain history</h2>
+              </div>
+              <button id="refresh-history-btn" class="ghost">Refresh history</button>
+            </div>
+            <ul id="history-list"></ul>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>

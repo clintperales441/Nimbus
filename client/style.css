@@ -25,11 +25,105 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-family: "Manrope", "Segoe UI", sans-serif;
   background:
     radial-gradient(circle at top left, rgba(79, 227, 193, 0.16), transparent 30%),
     radial-gradient(circle at top right, rgba(247, 178, 103, 0.12), transparent 24%),
     linear-gradient(180deg, #08111d 0%, #091826 42%, #07111d 100%);
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Collapsed to a slim 14px strip by default -- just enough to be a
+   visible hint and a hover target -- and expands to full width on
+   hover. Because this is a normal flex sibling of .app-main (not a
+   fixed overlay), the page content reflows/adapts around the width
+   change instead of ever being covered by it. overflow: hidden clips
+   the wheel while collapsed; background matches --bg exactly (no
+   separate panel color/border) so it blends into the page instead of
+   reading as a distinct box. */
+.nav-dock {
+  flex-shrink: 0;
+  width: 14px;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 0;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), padding 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-dock:hover,
+.nav-dock:focus-within {
+  width: 320px;
+  padding: 24px;
+}
+
+.nav-wheel-container {
+  flex: 1;
+  min-width: 280px;
+  position: relative;
+  /* Belt-and-suspenders on top of overflow: hidden above -- at large
+     font sizes, a curved/blurred letter edge can still show a faint
+     sliver past the clip boundary. Opacity 0 guarantees nothing is
+     visually rendered at all while collapsed, regardless of font size
+     or blur softening that edge. pointer-events: none also stops the
+     collapsed sliver from being draggable/clickable before it's
+     actually visible. */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.nav-dock:hover .nav-wheel-container,
+.nav-dock:focus-within .nav-wheel-container {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(7, 17, 29, 0.92);
+  backdrop-filter: blur(16px);
+}
+
+.brand-mark {
+  font-family: "Fraunces", serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.nav-wallet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-wallet-status {
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .page-shell {
@@ -38,20 +132,47 @@ body {
   padding: 32px 0 56px;
 }
 
+.page {
+  padding-top: 28px;
+}
+
+.upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.upload-hint {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+
+#page-history .dashboard-grid {
+  margin-bottom: 8px;
+}
+
 section {
   position: relative;
 }
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
   gap: 24px;
-  align-items: stretch;
+  align-items: center;
   margin-bottom: 24px;
 }
 
 .hero-copy,
-.hero-panel,
 .feature-card,
 .surface-card {
   border: 1px solid var(--border);
@@ -61,7 +182,7 @@ section {
 }
 
 .hero-copy {
-  padding: 34px;
+  padding: 40px 44px;
   border-radius: 28px;
 }
 
@@ -78,17 +199,103 @@ section {
 
 .hero h1 {
   margin: 0;
-  max-width: 11ch;
-  font-size: clamp(2.7rem, 6vw, 5.1rem);
-  line-height: 0.95;
+  max-width: 15ch;
+  font-family: "Fraunces", serif;
+  font-weight: 440;
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.hero h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
 }
 
 .lead {
-  max-width: 62ch;
+  max-width: 56ch;
   margin: 18px 0 0;
   color: var(--muted);
-  font-size: 1.06rem;
+  font-size: 1.02rem;
   line-height: 1.7;
+}
+
+/* Inline flow of three steps instead of a boxed numbered list -- the
+   order genuinely is a sequence (connect, then upload, then verify),
+   but a row of quiet labeled steps reads less like a generic feature
+   checklist than a bordered card with "1. 2. 3." would. */
+.hero-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-flow li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-right: 18px;
+  margin-right: 18px;
+  border-right: 1px solid var(--border);
+}
+
+.hero-flow li:last-child {
+  border-right: none;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+.flow-step {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.flow-detail {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Signature element: a soft, blurred cumulonimbus silhouette -- the
+   cloud Nimbus is named for -- with a slow ambient drift. Purely
+   decorative (aria-hidden), so it carries no border/background of its
+   own like the content cards do. */
+.hero-cloud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+}
+
+.hero-cloud svg {
+  width: 100%;
+  max-width: 380px;
+  filter: blur(1.5px);
+}
+
+.cloud-drift {
+  animation: cloud-float 9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.cloud-drift--slow {
+  animation-duration: 5.5s;
+  animation-delay: -1.5s;
+}
+
+@keyframes cloud-float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(6px, -5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-drift {
+    animation: none;
+  }
 }
 
 .hero-actions {
@@ -150,27 +357,12 @@ button.ghost {
   cursor: pointer;
 }
 
-.hero-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 28px;
-}
-
-.hero-metrics article,
 .panel-card,
 .feature-card,
 .surface-card {
   border-radius: 20px;
 }
 
-.hero-metrics article {
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.hero-metrics strong,
 .panel-value,
 .feature-card h2,
 .surface-card h2 {
@@ -178,24 +370,11 @@ button.ghost {
   margin: 0;
 }
 
-.hero-metrics strong {
-  margin-bottom: 8px;
-  font-size: 1rem;
-}
-
-.hero-metrics span,
 .panel-note,
 .feature-card p,
 .surface-card p,
 .muted {
   color: var(--muted);
-}
-
-.hero-panel {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-  border-radius: 28px;
 }
 
 .panel-card {
@@ -216,11 +395,10 @@ button.ghost {
   margin-bottom: 10px;
 }
 
-.flow-list {
-  margin: 0;
-  padding-left: 20px;
-  color: var(--muted);
-  line-height: 1.8;
+.feature-icon {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 14px;
 }
 
 .feature-grid,
@@ -243,7 +421,9 @@ button.ghost {
 .feature-card h2,
 .surface-card h2 {
   margin-top: 0;
-  font-size: 1.35rem;
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  font-size: 1.3rem;
 }
 
 .dashboard-grid {
@@ -261,6 +441,12 @@ button.ghost {
   gap: 16px;
   align-items: start;
   margin-bottom: 10px;
+}
+
+.section-heading h2 {
+  font-family: "Fraunces", serif;
+  font-weight: 500;
+  margin: 0;
 }
 
 .muted {
@@ -319,6 +505,59 @@ ul {
   font-size: 0.82rem;
 }
 
+/* Breadcrumb trail: "Workspace / Reports / 2026", each non-final
+   segment clickable to jump back up. */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px;
+  font-size: 0.88rem;
+}
+
+.crumb {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.crumb:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  transform: none;
+}
+
+.crumb--current {
+  color: var(--text);
+  padding: 2px 4px;
+}
+
+.crumb-sep {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.folder-row .folder-icon {
+  flex-shrink: 0;
+}
+
+.folder-name {
+  cursor: pointer;
+  flex: 1 1 240px;
+}
+
+.folder-name:hover {
+  color: var(--accent);
+}
+
 #ledger-list li,
 #history-list li {
   font-size: 0.92rem;
@@ -346,8 +585,8 @@ ul {
     max-width: none;
   }
 
-  .hero-metrics {
-    grid-template-columns: 1fr;
+  .hero-cloud {
+    min-height: 160px;
   }
 }
 
@@ -358,7 +597,6 @@ ul {
   }
 
   .hero-copy,
-  .hero-panel,
   .feature-card,
   .surface-card {
     border-radius: 22px;
@@ -377,5 +615,32 @@ ul {
   .section-heading,
   .file-row {
     align-items: flex-start;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  /* Touch devices have no hover state, so the hover-reveal behavior
+     would make navigation unreachable -- keep it always visible and
+     back in normal document flow on small screens instead. */
+  .nav-dock {
+    position: static;
+    width: 100%;
+    height: auto;
+    transform: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px;
+  }
+
+  .nav-wheel-container {
+    flex: 1;
+    min-height: 80px;
+  }
+
+  .nav-wallet {
+    justify-content: space-between;
   }
 }
