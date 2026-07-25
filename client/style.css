@@ -448,7 +448,8 @@ ul {
 
 .file-row,
 #ledger-list li,
-#history-list li {
+#history-list li,
+.staged-file-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -460,8 +461,20 @@ ul {
 
 .file-row:last-child,
 #ledger-list li:last-child,
-#history-list li:last-child {
+#history-list li:last-child,
+.staged-file-row:last-child {
   border-bottom: 0;
+}
+
+.staged-files {
+  margin: 4px 0 20px;
+}
+
+.staged-files:not(:empty) {
+  padding: 4px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .file-name {
@@ -482,8 +495,6 @@ ul {
   font-size: 0.82rem;
 }
 
-/* Breadcrumb trail: "Workspace / Reports / 2026", each non-final
-   segment clickable to jump back up. */
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
@@ -598,9 +609,6 @@ ul {
     display: block;
   }
 
-  /* Touch devices have no hover state, so the hover-reveal behavior
-     would make navigation unreachable -- keep it always visible and
-     back in normal document flow on small screens instead. */
   .nav-dock {
     position: static;
     width: 100%;

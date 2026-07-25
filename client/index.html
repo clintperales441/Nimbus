@@ -41,6 +41,7 @@
               </ol>
             </div>
 
+           
             <div class="hero-cloud" aria-hidden="true">
               <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -112,19 +113,22 @@
 
           <div class="upload-row">
             <label class="file-picker" for="file-input">
-              <span>Choose a file</span>
-              <input type="file" id="file-input" />
+              <span>Choose file(s)</span>
+              <input type="file" id="file-input" multiple />
             </label>
-            <button id="upload-btn" class="primary">Upload to workspace</button>
+            <button id="upload-btn" class="primary" disabled>Upload to workspace</button>
             <button id="new-folder-btn" class="secondary">New folder</button>
           </div>
           <p class="muted upload-hint">Connect your wallet (top right) to have uploads sign &amp; sync automatically.</p>
+
+          <ul id="staged-files" class="staged-files"></ul>
 
           <nav id="breadcrumbs" class="breadcrumbs" aria-label="Folder path"></nav>
 
           <ul id="file-list"></ul>
         </section>
 
+        <!-- ============ BLOCKCHAIN HISTORY + wallet/sync status ============ -->
         <section id="page-history" class="page" hidden>
           <div class="section-heading">
             <div>

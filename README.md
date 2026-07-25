@@ -44,20 +44,7 @@ This is a school project (final requirement) built around three ideas:
 
 ## Architecture
 
-```
-┌─────────────┐        HTTP/JSON        ┌──────────────┐        Blockfrost API       ┌──────────────┐
-│   Browser   │ ───────────────────────▶ │  Express      │ ───────────────────────────▶ │   Cardano    │
-│  (client/)  │ ◀─────────────────────── │  server       │ ◀─────────────────────────── │   Preprod    │
-└─────────────┘                          │  (server/)    │                              └──────────────┘
-      │                                  └──────┬───────┘
-      │ CIP-30 (window.cardano.eternl)          │
-      ▼                                         ▼
-┌─────────────┐                          ┌──────────────┐
-│   Eternl    │                          │   Supabase    │
-│   Wallet    │                          │  (event       │
-│  extension  │                          │   ledger)     │
-└─────────────┘                          └──────────────┘
-```
+![Nimbus Architecture Diagram](docs/screenshots/Architecture-diagram.png)
 
 **Client** (`client/`) — plain HTML/CSS/JavaScript. No framework, no bundler, no build step — everything runs as native ES modules directly in the browser. This was a deliberate choice: it keeps the whole client inspectable and avoids the class of bundling/packaging failures that framework-heavy toolchains can introduce.
 

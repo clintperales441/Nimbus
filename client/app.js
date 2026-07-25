@@ -2,10 +2,11 @@ import { createOptionWheel } from './option-wheel.js';
 
 const API_BASE = '/api';
 
-let eternlApi = null;
-let connectedAddressHex = null;
-let connectedAddressBech32 = null;
-let currentFolder = '';
+let eternlApi = null; 
+let connectedAddressHex = null; 
+let connectedAddressBech32 = null; 
+let currentFolder = ''; 
+let stagedFiles = []; 
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : '—';
@@ -169,6 +170,7 @@ async function downloadFile(filePath) {
   URL.revokeObjectURL(url);
 }
 
+
 function setWalletStatus(text) {
   document.getElementById('user-wallet-status').textContent = text;
   const fullEl = document.getElementById('user-wallet-status-full');
@@ -205,7 +207,7 @@ async function connectWallet() {
     document.getElementById('wallet-sync-btn').disabled = false;
     btn.textContent = 'Connected';
 
-    await loadHistory();
+    await loadHistory(); // re-pull history for the now-connected address
   } catch (err) {
     console.error('[wallet] connect failed:', err);
     setWalletStatus('Connection failed');
@@ -308,41 +310,90 @@ async function loadLedger() {
   });
 }
 
-async function uploadFile() {
-  const input = document.getElementById('file-input');
-  const file = input.files[0];
-  if (!file) return alert('Pick a file first');
+function formatFileSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
-  const content = await file.text();
+function renderStagedFiles() {
+  const list = document.getElementById('staged-files');
+  list.innerHTML = '';
+
+  stagedFiles.forEach((file, index) => {
+    const li = document.createElement('li');
+    li.className = 'staged-file-row';
+    li.innerHTML = `
+      <span class="file-name">${file.name}</span>
+      <span class="file-hash muted">${formatFileSize(file.size)}</span>
+      <button data-action="unstage" data-index="${index}">Remove</button>
+    `;
+    list.appendChild(li);
+  });
+
+  list.querySelectorAll('[data-action="unstage"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stagedFiles.splice(Number(btn.dataset.index), 1);
+      renderStagedFiles();
+    });
+  });
+
+  document.getElementById('upload-btn').disabled = stagedFiles.length === 0;
+}
+
+function handleFileInputChange() {
+  const input = document.getElementById('file-input');
+  Array.from(input.files).forEach((file) => {
+    const alreadyStaged = stagedFiles.some((f) => f.name === file.name && f.size === file.size);
+    if (!alreadyStaged) stagedFiles.push(file);
+  });
+  input.value = ''; 
+  renderStagedFiles();
+}
+
+async function uploadFile() {
+  if (!stagedFiles.length) return alert('Choose at least one file first');
 
   const uploadBtn = document.getElementById('upload-btn');
   uploadBtn.disabled = true;
-  uploadBtn.textContent = 'Uploading...';
 
-  try {
-    const res = await fetch(`${API_BASE}/workspace/files`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ folder: currentFolder, filename: file.name, content }),
-    });
+  const failures = [];
+  let uploaded = 0;
 
-    if (!res.ok) {
-      const err = await res.json();
-      return alert(`Upload failed: ${err.error}`);
+  for (let i = 0; i < stagedFiles.length; i++) {
+    const file = stagedFiles[i];
+    uploadBtn.textContent = stagedFiles.length > 1 ? `Uploading ${i + 1}/${stagedFiles.length}...` : 'Uploading...';
+
+    try {
+      const content = await file.text();
+      const res = await fetch(`${API_BASE}/workspace/files`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folder: currentFolder, filename: file.name, content }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      uploaded += 1;
+    } catch (err) {
+      failures.push(`${file.name}: ${err.message}`);
     }
-
-    input.value = '';
-    await refreshAll();
-
-    if (eternlApi) {
-      await syncWithWallet();
-    } else {
-      alert('File uploaded. Connect your wallet to sign and sync it on-chain.');
-    }
-  } finally {
-    uploadBtn.disabled = false;
-    uploadBtn.textContent = 'Upload to workspace';
   }
+
+  stagedFiles = [];
+  renderStagedFiles();
+  await refreshAll();
+
+  const failureNote = failures.length ? ` ${failures.length} failed - check console.` : '';
+  if (failures.length) console.error('[upload] failures:', failures);
+  if (uploaded > 0 && eternlApi) {
+    await syncWithWallet();
+  } else if (uploaded > 0) {
+    alert(`${uploaded} file(s) uploaded.${failureNote} Connect your wallet to sign and sync on-chain.`);
+  } else if (failures.length) {
+    alert(`Upload failed.${failureNote}`);
+  }
+
+  uploadBtn.textContent = 'Upload to workspace';
 }
 
 async function deleteFile(filePath) {
@@ -397,6 +448,7 @@ async function loadHistory() {
 }
 
 document.getElementById('upload-btn').addEventListener('click', uploadFile);
+document.getElementById('file-input').addEventListener('change', handleFileInputChange);
 document.getElementById('new-folder-btn').addEventListener('click', createFolder);
 document.getElementById('connect-wallet-btn').addEventListener('click', connectWallet);
 document.getElementById('wallet-sync-btn').addEventListener('click', syncWithWallet);
@@ -422,7 +474,7 @@ const navWheel = createOptionWheel(document.getElementById('nav-wheel'), {
   textColor: 'rgba(255,255,255,0.55)',
   activeColor: '#ffffff',
   onChange: (index) => {
-    if (syncingFromRouter) return;
+    if (syncingFromRouter) return; // avoid feedback loop with routeFromHash
     window.location.hash = PAGES[index];
   },
 });
