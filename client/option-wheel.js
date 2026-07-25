@@ -1,22 +1,3 @@
-// Vanilla JS port of the OptionWheel component (originally React).
-// Ported instead of imported directly because this project has no
-// bundler/JSX transpilation step -- pulling in React here would mean
-// standing up a whole build pipeline for one widget. This keeps the
-// same easing math, gesture handling (wheel/drag/keyboard), and CSS
-// custom-property-driven styling as the source, just expressed as
-// plain DOM manipulation instead of React refs/state.
-//
-// Usage:
-//   const wheel = createOptionWheel(containerEl, {
-//     items: ['Home', 'Workspace', 'Blockchain History'],
-//     defaultSelected: 0,
-//     onChange: (index, item) => { ... },
-//     side: 'left',
-//     ...
-//   });
-//   wheel.setSelected(1);   // sync externally (e.g. from a router)
-//   wheel.destroy();        // clean up rAF/listeners
-
 export function createOptionWheel(container, options = {}) {
   const cfg = {
     items: options.items || ['Ambient', 'House', 'Techno'],
@@ -57,7 +38,6 @@ export function createOptionWheel(container, options = {}) {
   let lastTick = 0;
   let destroyed = false;
 
-  // --- Build DOM ---
   const root = document.createElement('div');
   root.setAttribute('role', 'listbox');
   root.setAttribute('tabindex', '0');
@@ -81,7 +61,6 @@ export function createOptionWheel(container, options = {}) {
 
   container.appendChild(root);
 
-  // --- Easing + layout (same math as the React version's runFrame) ---
   function runFrame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
@@ -164,7 +143,6 @@ export function createOptionWheel(container, options = {}) {
     startLoop();
   }
 
-  // --- Gestures ---
   function onWheel(e) {
     e.preventDefault();
     const delta = e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;

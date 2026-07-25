@@ -2,19 +2,15 @@ import { createOptionWheel } from './option-wheel.js';
 
 const API_BASE = '/api';
 
-let eternlApi = null; // raw CIP-30 API object, from window.cardano.eternl.enable()
-let connectedAddressHex = null; // raw hex address, straight from the wallet
-let connectedAddressBech32 = null; // resolved server-side, used for history lookups
-let currentFolder = ''; // '' = workspace root; e.g. "Reports/2026" once navigated in
+let eternlApi = null;
+let connectedAddressHex = null;
+let connectedAddressBech32 = null;
+let currentFolder = '';
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : '—';
 }
 
-// Custom folder icon (no icon library in this project) -- flat folder
-// shape with the same accent gradient used on primary buttons
-// elsewhere, so it reads as part of the same design system rather
-// than a mismatched stock icon.
 const FOLDER_ICON_SVG = `
 <svg class="folder-icon" viewBox="0 0 24 20" width="22" height="19" xmlns="http://www.w3.org/2000/svg">
   <path d="M2 4a2 2 0 0 1 2-2h4.4l2 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4Z"
@@ -157,11 +153,6 @@ async function deleteFolder(folderPath) {
   }
 }
 
-// There's no /download route on the server -- GET /file?path=...
-// returns { path, content } as JSON, not raw file bytes. Linking an
-// <a href> straight at that URL would just open/show the JSON in a
-// new tab instead of downloading the original file. So we fetch the
-// content ourselves and build a real download client-side.
 async function downloadFile(filePath) {
   const res = await fetch(`${API_BASE}/workspace/file?path=${encodeURIComponent(filePath)}`);
   if (!res.ok) {
@@ -178,13 +169,6 @@ async function downloadFile(filePath) {
   URL.revokeObjectURL(url);
 }
 
-// Connects directly to the CIP-30 API Eternl injects into the page --
-// window.cardano.eternl -- with no external library involved. This is
-// plain browser-native JS, so there's nothing to load from a CDN and
-// nothing that can fail to bundle.
-// Two places display wallet status: the compact navbar chip (visible
-// on every page) and the fuller panel on the Blockchain History page.
-// Both reflect the same underlying connection state.
 function setWalletStatus(text) {
   document.getElementById('user-wallet-status').textContent = text;
   const fullEl = document.getElementById('user-wallet-status-full');
@@ -208,8 +192,6 @@ async function connectWallet() {
     eternlApi = await window.cardano.eternl.enable();
     connectedAddressHex = await eternlApi.getChangeAddress();
 
-    // Resolve to bech32 server-side (that's what Blockfrost/history
-    // queries expect) -- see utils/core-cst helpers on the server.
     const resolveRes = await fetch(`${API_BASE}/chain/resolve-address`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -223,7 +205,7 @@ async function connectWallet() {
     document.getElementById('wallet-sync-btn').disabled = false;
     btn.textContent = 'Connected';
 
-    await loadHistory(); // re-pull history for the now-connected address
+    await loadHistory();
   } catch (err) {
     console.error('[wallet] connect failed:', err);
     setWalletStatus('Connection failed');
@@ -233,13 +215,6 @@ async function connectWallet() {
   }
 }
 
-// Builds and submits ONE transaction covering multiple pending events
-// at once -- metadata becomes an array of event entries instead of a
-// single one. This means ONE Eternl signature covers the whole batch,
-// instead of one popup per file event. Chunked only if the backlog is
-// larger than the server's per-transaction cap (MAX_BATCH_SIZE in
-// chain.js) -- for a typical class-project file volume this is
-// usually just one chunk, i.e. one signature total.
 const MAX_BATCH_SIZE = 20;
 
 async function submitEventBatchWithWallet(events) {
@@ -283,11 +258,6 @@ async function syncWithWallet() {
       return;
     }
 
-    // Split into chunks of MAX_BATCH_SIZE -- each chunk is one
-    // transaction, one signature. Chunks (if more than one) still need
-    // a gap between them for the same UTXO-confirmation reason as
-    // before, but within a chunk there's only ever one transaction, so
-    // no delay is needed there.
     const chunks = [];
     for (let i = 0; i < unsynced.length; i += MAX_BATCH_SIZE) {
       chunks.push(unsynced.slice(i, i + MAX_BATCH_SIZE));
@@ -343,10 +313,6 @@ async function uploadFile() {
   const file = input.files[0];
   if (!file) return alert('Pick a file first');
 
-  // The server stores/reads workspace files as plain UTF-8 text (see
-  // routes/workspace.js), so we read the file as text and send JSON --
-  // not FormData/multipart, which the server has no parser for and
-  // would silently arrive as an empty req.body.
   const content = await file.text();
 
   const uploadBtn = document.getElementById('upload-btn');
@@ -368,13 +334,6 @@ async function uploadFile() {
     input.value = '';
     await refreshAll();
 
-    // routes/workspace.js logs the 'upload' event synchronously before
-    // responding, so it's already in the ledger by the time we get
-    // here -- no need to wait for the watcher. If a wallet is
-    // connected, fold straight into signing instead of leaving that as
-    // a separate manual step; syncWithWallet() picks up ALL pending
-    // events (not just this one), so any earlier untouched uploads get
-    // swept in too.
     if (eternlApi) {
       await syncWithWallet();
     } else {
@@ -403,53 +362,13 @@ async function deleteFile(filePath) {
 
 async function refreshAll() {
   await loadFiles();
-  // Small delay so the chokidar watcher has time to detect the write
-  // and log it to the ledger before we refresh the ledger view.
   setTimeout(loadLedger, 400);
-}
-
-async function syncToChain() {
-  const btn = document.getElementById('sync-btn');
-  btn.disabled = true;
-  btn.textContent = 'Syncing...';
-
-  try {
-    const res = await fetch(`${API_BASE}/chain/sync`, { method: 'POST' });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Sync failed');
-
-    const failed = data.results.filter((r) => r.status === 'failed');
-    const failureNote = failed.length ? ` ${failed.length} failed - check server logs.` : '';
-    alert(`Synced ${data.synced} event(s).${failureNote}`);
-    await loadLedger();
-  } catch (err) {
-    alert(`Sync failed: ${err.message}`);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Sync to blockchain';
-  }
-}
-
-async function loadBalance() {
-  try {
-    const res = await fetch(`${API_BASE}/chain/balance`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
-    const ada = data.balance.find((b) => b.unit === 'lovelace');
-    const adaAmount = ada ? (Number(ada.quantity) / 1_000_000).toFixed(2) : '0';
-    document.getElementById('wallet-balance').textContent = `Wallet balance: ${adaAmount} tADA`;
-  } catch (err) {
-    document.getElementById('wallet-balance').textContent = 'Wallet balance unavailable' + (err?.message ? ` (${err.message})` : '');
-  }
 }
 
 async function loadHistory() {
   const list = document.getElementById('history-list');
   list.innerHTML = '<li>Loading...</li>';
   try {
-    // Show the connected wallet's own history once connected, since
-    // that's whose transactions the user will actually be looking for
-    // after syncing with their own wallet.
     const url = connectedAddressBech32
       ? `${API_BASE}/chain/history?address=${encodeURIComponent(connectedAddressBech32)}`
       : `${API_BASE}/chain/history`;
@@ -464,11 +383,6 @@ async function loadHistory() {
     }
     data.history.forEach((h) => {
       const m = h.metadata || {};
-      // Batched transactions carry metadata.events as an array (see
-      // build-unsigned-batch in chain.js); older single-event syncs
-      // (server-wallet /sync, or earlier per-event wallet syncs) carry
-      // the event fields directly on the metadata object. Handle both
-      // so history stays readable regardless of which path wrote it.
       const events = Array.isArray(m.events) ? m.events : [m];
 
       events.forEach((e) => {
@@ -484,23 +398,13 @@ async function loadHistory() {
 
 document.getElementById('upload-btn').addEventListener('click', uploadFile);
 document.getElementById('new-folder-btn').addEventListener('click', createFolder);
-document.getElementById('sync-btn').addEventListener('click', syncToChain);
 document.getElementById('connect-wallet-btn').addEventListener('click', connectWallet);
 document.getElementById('wallet-sync-btn').addEventListener('click', syncWithWallet);
 document.getElementById('refresh-history-btn').addEventListener('click', loadHistory);
 
-// Hash-based router: switches which <section class="page"> is visible
-// with no full page reload, so eternlApi/connectedAddress (in-memory
-// JS state) survive navigating between Home/Workspace/History -- a
-// real page reload would lose the wallet connection every time.
 const PAGES = ['home', 'workspace', 'history'];
 const PAGE_LABELS = ['Home', 'Workspace', 'Blockchain History'];
 
-// The wheel is the nav control now (replacing plain links), so the
-// router and the wheel need to stay in sync both ways: picking a wheel
-// option navigates, and navigating (back/forward, a direct link, a
-// programmatic hash change) moves the wheel to match -- without the
-// wheel's own onChange firing again and re-triggering navigation.
 let syncingFromRouter = false;
 
 const navWheel = createOptionWheel(document.getElementById('nav-wheel'), {
@@ -518,7 +422,7 @@ const navWheel = createOptionWheel(document.getElementById('nav-wheel'), {
   textColor: 'rgba(255,255,255,0.55)',
   activeColor: '#ffffff',
   onChange: (index) => {
-    if (syncingFromRouter) return; // avoid feedback loop with routeFromHash
+    if (syncingFromRouter) return;
     window.location.hash = PAGES[index];
   },
 });
@@ -543,5 +447,4 @@ window.addEventListener('hashchange', routeFromHash);
 routeFromHash();
 
 await refreshAll();
-await loadBalance();
 await loadHistory();

@@ -13,10 +13,6 @@ const __dirname = path.dirname(__filename);
 const clientDir = path.resolve(__dirname, '../../client');
 
 app.disable('x-powered-by');
-// Uploads send the whole file's content as a JSON string body, so the
-// default 100kb limit on express.json() is easy to exceed with
-// anything beyond a small text file. 25mb comfortably covers typical
-// documents/PDFs for this project without leaving the limit wide open.
 app.use(express.json({ limit: '25mb' }));
 app.use(express.static(clientDir));
 

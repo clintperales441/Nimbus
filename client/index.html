@@ -11,21 +11,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Left nav dock: just the OptionWheel picker (Home / Workspace /
-         Blockchain History), hidden off-screen by default and slid
-         into view on hover -- see .nav-dock / .nav-dock:hover in
-         style.css. Wired up in app.js, which keeps the wheel's
-         selection in sync with the URL hash in both directions --
-         clicking/dragging the wheel navigates, and navigating via
-         back/forward or a direct link updates the wheel's position to
-         match. -->
     <aside class="nav-dock">
       <div id="nav-wheel" class="nav-wheel-container"></div>
     </aside>
 
     <div class="app-main">
-      <!-- Wallet connect lives here, not duplicated per page, since
-           it's one piece of state relevant everywhere. -->
       <header class="topbar">
         <div class="brand-mark">Nimbus</div>
         <div class="nav-wallet">
@@ -35,7 +25,6 @@
       </header>
 
       <main class="page-shell">
-        <!-- ============ HOME ============ -->
         <section id="page-home" class="page">
           <section class="hero">
             <div class="hero-copy">
@@ -52,11 +41,6 @@
               </ol>
             </div>
 
-            <!-- Signature element: an overlapping cluster of soft, blurred
-                 shapes reading as a cumulonimbus -- the cloud "Nimbus" is
-                 named for -- with a slow ambient drift. This is the one
-                 place the design spends its visual budget; everything
-                 else stays quiet by comparison. -->
             <div class="hero-cloud" aria-hidden="true">
               <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -118,7 +102,6 @@
           </section>
         </section>
 
-        <!-- ============ WORKSPACE (Google-Drive-style file view) ============ -->
         <section id="page-workspace" class="page" hidden>
           <div class="section-heading">
             <div>
@@ -142,7 +125,6 @@
           <ul id="file-list"></ul>
         </section>
 
-        <!-- ============ BLOCKCHAIN HISTORY + wallet/sync status ============ -->
         <section id="page-history" class="page" hidden>
           <div class="section-heading">
             <div>
@@ -159,15 +141,14 @@
             </div>
 
             <div class="panel-card">
-              <span class="panel-label">Server Wallet (fallback)</span>
-              <p id="wallet-balance" class="panel-value">Wallet balance unavailable</p>
-              <span class="panel-note">Used only by "Sync to blockchain (server wallet)" below, as a backup signing path.</span>
+              <span class="panel-label">Network</span>
+              <p class="panel-value">Cardano Preprod</p>
+              <span class="panel-note">Testnet transactions, read via Blockfrost. Every event is signed by your own connected wallet -- no server-side signing key is involved.</span>
             </div>
           </div>
 
           <div class="sync-actions">
             <button id="wallet-sync-btn" class="primary" disabled>Sign &amp; sync with my wallet</button>
-            <button id="sync-btn" class="secondary">Sync to blockchain (server wallet)</button>
           </div>
 
           <section id="ledger-section" class="surface-card">

@@ -7,29 +7,6 @@ import { WORKSPACE_DIR, safeResolve } from '../utils/paths.js';
 import { markRecentWrite } from '../utils/recentApiWrites.js';
 
 const router = Router();
-
-// File events are logged directly here, with the specific action that
-// occurred (upload/modify/delete) -- not left to the chokidar watcher
-// (utils/watcher.js) to infer. The watcher still catches changes made
-// outside the app (e.g. a file dropped into the workspace folder on
-// disk), but it defers to whatever action the API already logged for
-// writes that came from here, via markRecentWrite. See
-// utils/recentApiWrites.js for why: a plain filesystem 'add' event
-// can't tell an app upload apart from an external file drop, so
-// leaving it entirely to the watcher meant every event -- including
-// uploads made through this API -- was logged as 'detected'.
-//
-// Folders are purely an organizational/filesystem concept here -- they
-// are NOT logged to the ledger or synced on-chain. Only individual
-// file events (upload/modify/delete) carry blockchain meaning; a
-// folder has no content or hash to anchor. Files inside folders are
-// identified by their path relative to WORKSPACE_DIR (e.g.
-// "Reports/Q1.pdf"), used consistently as the ledger's `filename`
-// field, in URLs, and by the watcher -- not just the basename.
-
-// List the contents (subfolders + files) of a folder. folder='' (the
-// default) lists the workspace root, matching how Google Drive's file
-// browser works: one level at a time, navigated by clicking in.
 router.get('/list', async (req, res) => {
   const folder = req.query.folder || '';
   try {
@@ -56,8 +33,6 @@ router.get('/list', async (req, res) => {
   }
 });
 
-// Legacy root-listing shape, kept so nothing that still calls the old
-// endpoint breaks -- equivalent to /list?folder= with a flatter response.
 router.get('/files', async (req, res) => {
   try {
     const names = await readdir(WORKSPACE_DIR, { withFileTypes: true });
@@ -77,10 +52,6 @@ router.get('/files', async (req, res) => {
   }
 });
 
-// Create a folder. `folder` is the parent path ('' for root), `name`
-// is the new folder's own name -- kept separate (rather than one
-// combined path) so the client can't accidentally create nested paths
-// by putting a slash in a name meant to be a single folder.
 router.post('/folders', async (req, res) => {
   const { folder = '', name } = req.body;
   if (!name || name.includes('/') || name.includes('\\')) {
@@ -96,7 +67,6 @@ router.post('/folders', async (req, res) => {
   }
 });
 
-// Rename (or move) a folder.
 router.put('/folders/rename', async (req, res) => {
   const { oldPath, newPath } = req.body;
   if (!oldPath || !newPath) {
@@ -110,9 +80,6 @@ router.put('/folders/rename', async (req, res) => {
   }
 });
 
-// Delete a folder and everything inside it. Deliberately NOT logged to
-// the ledger (see the note at the top of this file) -- only individual
-// file actions carry blockchain meaning.
 router.delete('/folders', async (req, res) => {
   const { path: folderPath } = req.body;
   if (!folderPath) return res.status(400).json({ error: 'path is required' });
@@ -124,8 +91,6 @@ router.delete('/folders', async (req, res) => {
   }
 });
 
-// Download a single file's content, addressed by its path relative to
-// WORKSPACE_DIR (e.g. "Reports/Q1.pdf", or just "notes.txt" at root).
 router.get('/file', async (req, res) => {
   const relativePath = req.query.path;
   if (!relativePath) return res.status(400).json({ error: 'path is required' });
@@ -137,7 +102,6 @@ router.get('/file', async (req, res) => {
   }
 });
 
-// Upload (create) a file into a folder ('' for root), then hash it.
 router.post('/files', async (req, res) => {
   const { folder = '', filename, content } = req.body;
   if (!filename || content === undefined) {
@@ -157,7 +121,6 @@ router.post('/files', async (req, res) => {
   }
 });
 
-// Modify an existing file's content, addressed by its relative path.
 router.put('/file', async (req, res) => {
   const { path: relativePath, content } = req.body;
   if (!relativePath || content === undefined) {
@@ -176,7 +139,6 @@ router.put('/file', async (req, res) => {
   }
 });
 
-// Delete a file from the workspace, addressed by its relative path.
 router.delete('/file', async (req, res) => {
   const { path: relativePath } = req.body;
   if (!relativePath) return res.status(400).json({ error: 'path is required' });
@@ -191,7 +153,6 @@ router.delete('/file', async (req, res) => {
   }
 });
 
-// Read the local event ledger (pending queue for future chain sync)
 router.get('/events', async (req, res) => {
   try {
     const events = await getEvents();

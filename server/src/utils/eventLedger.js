@@ -1,13 +1,4 @@
 import { getSupabase } from './supabase.js';
-
-/**
- * Records a file event in the Supabase file_events table. This is the
- * pending-events queue -- once chain integration (chain.js) is ready,
- * each unsynced row here gets submitted as a transaction and updated
- * with synced: true and the resulting tx_hash.
- *
- * @param {{ filename: string, action: 'upload'|'modify'|'delete'|'detected', hash: string|null }} event
- */
 export async function logEvent({ filename, action, hash }) {
   const supabase = getSupabase();
   const { data, error } = await supabase
@@ -71,8 +62,6 @@ export async function getEventById(id) {
   return toClientShape(data);
 }
 
-// Marks an event as synced once it's been recorded on-chain.
-// Will be called from chain.js once transaction sending is wired up.
 export async function markSynced(id, txHash) {
   const supabase = getSupabase();
   const { data, error } = await supabase
@@ -90,8 +79,6 @@ export async function markSynced(id, txHash) {
   return toClientShape(data);
 }
 
-// Supabase returns snake_case columns (created_at, tx_hash) -- map to
-// the camelCase-ish shape the rest of the app (and the client UI) expects.
 function toClientShape(row) {
   return {
     id: row.id,

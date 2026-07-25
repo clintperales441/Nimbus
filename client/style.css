@@ -37,14 +37,6 @@ body {
   min-height: 100vh;
 }
 
-/* Collapsed to a slim 14px strip by default -- just enough to be a
-   visible hint and a hover target -- and expands to full width on
-   hover. Because this is a normal flex sibling of .app-main (not a
-   fixed overlay), the page content reflows/adapts around the width
-   change instead of ever being covered by it. overflow: hidden clips
-   the wheel while collapsed; background matches --bg exactly (no
-   separate panel color/border) so it blends into the page instead of
-   reading as a distinct box. */
 .nav-dock {
   flex-shrink: 0;
   width: 14px;
@@ -70,13 +62,6 @@ body {
   flex: 1;
   min-width: 280px;
   position: relative;
-  /* Belt-and-suspenders on top of overflow: hidden above -- at large
-     font sizes, a curved/blurred letter edge can still show a faint
-     sliver past the clip boundary. Opacity 0 guarantees nothing is
-     visually rendered at all while collapsed, regardless of font size
-     or blur softening that edge. pointer-events: none also stops the
-     collapsed sliver from being draggable/clickable before it's
-     actually visible. */
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease;
@@ -221,10 +206,6 @@ section {
   line-height: 1.7;
 }
 
-/* Inline flow of three steps instead of a boxed numbered list -- the
-   order genuinely is a sequence (connect, then upload, then verify),
-   but a row of quiet labeled steps reads less like a generic feature
-   checklist than a bordered card with "1. 2. 3." would. */
 .hero-flow {
   display: flex;
   flex-wrap: wrap;
@@ -260,10 +241,6 @@ section {
   color: var(--muted);
 }
 
-/* Signature element: a soft, blurred cumulonimbus silhouette -- the
-   cloud Nimbus is named for -- with a slow ambient drift. Purely
-   decorative (aria-hidden), so it carries no border/background of its
-   own like the content cards do. */
 .hero-cloud {
   display: flex;
   align-items: center;
